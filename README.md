@@ -9,14 +9,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/PapaGordon/WindowsGSM/releases/latest"><img src="https://img.shields.io/badge/WindowsGSM-MeFriendos%20latest-38CDD4" alt="Latest MeFriendos WindowsGSM"></a>
+  <a href="https://github.com/PapaGordon/WindowsGSM-Evolved/releases/latest"><img src="https://img.shields.io/badge/WindowsGSM%20Evolved-latest-38CDD4" alt="Latest WindowsGSM Evolved"></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.1-D77D42" alt="Version 0.1.1"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
 </p>
 
 This plugin installs the NeoForge loader for Minecraft without any modpack, so you can put together your own mod list. It downloads the official installer, picks the right Java version, and updates NeoForge without touching your worlds and mods. It brings everything it needs and doesn't depend on our WindowsGSM or the ATM10 plugin.
 
-**Using our [MeFriendos WindowsGSM](https://github.com/PapaGordon/WindowsGSM)?** Then you don't need this plugin. NeoForge is built in there, with the same install and update logic. Just pick **Minecraft: NeoForge** under **Install**. For the All the Mods 10 pack, use **Minecraft: All the Mods 10 (ATM10)** instead.
+**Using [WindowsGSM Evolved](https://github.com/PapaGordon/WindowsGSM-Evolved)?** Then you don't need this plugin. NeoForge is built in there, with the same install and update logic. Just pick **Minecraft: NeoForge** under **Install**. For the All the Mods 10 pack, use **Minecraft: All the Mods 10 (ATM10)** instead.
 
 ## What it does
 
@@ -31,7 +31,7 @@ This plugin installs the NeoForge loader for Minecraft without any modpack, so y
 
 ## What you need
 
-- 64-bit Windows and a WindowsGSM build that can load plugins. We test with the current [MeFriendos WindowsGSM](https://github.com/PapaGordon/WindowsGSM/releases/latest). The plugin uses the standard plugin API (`ServerConfig`, `ServerPath`, `ServerConsole`, `UI.CreateYesNoPromptV1` and `Query.UT3`) and nothing specific to our build.
+- 64-bit Windows and a WindowsGSM build that can load plugins. We test with the current [WindowsGSM Evolved](https://github.com/PapaGordon/WindowsGSM-Evolved/releases/latest). The plugin uses the standard plugin API (`ServerConfig`, `ServerPath`, `ServerConsole`, `UI.CreateYesNoPromptV1` and `Query.UT3`) and nothing specific to our build.
 - The right 64-bit Java, installed by you:
 
 | NeoForge | Java |
@@ -88,7 +88,7 @@ The server folder needs `user_jvm_args.txt` and `libraries/net/neoforged/neoforg
 
 ## Firewall
 
-The plugin doesn't create or remove firewall rules. Open the game port (TCP) and query port (UDP) yourself, or use your WindowsGSM's automatic firewall if it has one. MeFriendos WindowsGSM does this for its built-in NeoForge. Router port forwarding is always up to you.
+The plugin doesn't create or remove firewall rules. Open the game port (TCP) and query port (UDP) yourself, or use your WindowsGSM's automatic firewall if it has one. WindowsGSM Evolved does this for its built-in NeoForge. Router port forwarding is always up to you.
 
 ## For developers
 
@@ -104,13 +104,13 @@ The first runs the checks against the real WindowsGSM (set `WindowsGSMDirectory`
 ## Links
 
 - [Releases](https://github.com/PapaGordon/WindowsGSM.Minecraft_NeoForge/releases)
-- [MeFriendos WindowsGSM](https://github.com/PapaGordon/WindowsGSM)
+- [WindowsGSM Evolved](https://github.com/PapaGordon/WindowsGSM-Evolved)
 - [NeoForge server installation](https://docs.neoforged.net/user/docs/server/)
 - [MeFriendos](https://mefriendos.de)
 
 This is a community plugin. It's not affiliated with or endorsed by NeoForged, Mojang, Microsoft or the WindowsGSM project. Minecraft, Java, NeoForge and mods are not included.
 
-MeFriendos WindowsGSM from v1.25.4.3 on recognizes this plugin and hides its own NeoForge entry while the plugin is installed, so you don't see it twice.
+WindowsGSM Evolved, like our earlier builds from v1.25.4.3 on, recognizes this plugin and hides its own NeoForge entry while the plugin is installed, so you don't see it twice.
 
 ## License
 

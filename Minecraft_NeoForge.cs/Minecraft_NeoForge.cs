@@ -154,9 +154,9 @@ namespace WindowsGSM.Plugins
                 try
                 {
                     var watch = Stopwatch.StartNew();
-                    string root = ServerPath.GetServersServerFiles(_serverData.ServerID);
-                    string log = Path.Combine(root, "logs", "latest.log");
-                    long offset = LogLength(log);
+                    string root = ServerRootForStop(p);
+                    string log = root == null ? null : Path.Combine(root, "logs", "latest.log");
+                    long offset = log == null ? -1 : LogLength(log);
 
                     // Write all chunks to disk and wait for the confirmation in the log
                     if (SendCommand(p, root, "save-all flush") && offset >= 0)
@@ -185,6 +185,26 @@ namespace WindowsGSM.Plugins
             });
         }
 
+        // Some WindowsGSM builds call Stop without the server config. Then use the working directory.
+        private string ServerRootForStop(Process p)
+        {
+            try
+            {
+                if (_serverData != null && !string.IsNullOrWhiteSpace(_serverData.ServerID))
+                    return ServerPath.GetServersServerFiles(_serverData.ServerID);
+            }
+            catch (Exception) { }
+
+            try
+            {
+                string directory = p.StartInfo.WorkingDirectory;
+                if (!string.IsNullOrWhiteSpace(directory))
+                    return directory;
+            }
+            catch (InvalidOperationException) { }
+            return null;
+        }
+
         // Console first, RCON when WindowsGSM picked up a running server without its console
         protected static bool SendCommand(Process p, string root, string command)
         {
@@ -201,6 +221,8 @@ namespace WindowsGSM.Plugins
         // Fallback for servers without console access: RCON from server.properties
         protected static bool SendRconCommand(string root, string command)
         {
+            if (string.IsNullOrEmpty(root))
+                return false;
             try
             {
                 var settings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

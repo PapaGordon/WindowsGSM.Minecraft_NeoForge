@@ -31,7 +31,7 @@ This plugin installs the NeoForge loader for Minecraft without any modpack, so y
 
 ## What you need
 
-- 64-bit Windows and a WindowsGSM build that can load plugins. We test with the current [WindowsGSM Evolved](https://github.com/PapaGordon/WindowsGSM-Evolved/releases/latest). The plugin uses the standard plugin API (`ServerConfig`, `ServerPath`, `ServerConsole`, `UI.CreateYesNoPromptV1` and `Query.UT3`) and nothing specific to our build.
+- 64-bit Windows and a WindowsGSM build that can load plugins. Built for [WindowsGSM Evolved](https://github.com/PapaGordon/WindowsGSM-Evolved/releases/latest). Not tested again with 1.25.5.0 yet. The plugin uses the standard plugin API (`ServerConfig`, `ServerPath`, `ServerConsole`, `UI.CreateYesNoPromptV1` and `Query.UT3`) and nothing specific to our build.
 - The right 64-bit Java, installed by you:
 
 | NeoForge | Java |

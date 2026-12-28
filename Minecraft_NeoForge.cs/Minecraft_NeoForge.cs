@@ -8,6 +8,7 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using WindowsGSM.Functions;
 using WindowsGSM.GameServer.Query;
@@ -137,6 +138,12 @@ namespace WindowsGSM.Plugins
             }
         }
 
+        // Shutdown: save everything first, then stop. Kill only after the time limit.
+        protected const int SaveTimeoutMs = 120000;
+        protected const int StopTimeoutMs = 180000;
+        protected const int MinimumStopWaitMs = 60000;
+        private static readonly Regex SaveResultLine = new Regex(@"\]: (Saved the game|Unable to save the game.*)\s*$", RegexOptions.Multiline | RegexOptions.Compiled);
+
         public async Task Stop(Process p)
         {
             await Task.Run(() =>
@@ -146,17 +153,23 @@ namespace WindowsGSM.Plugins
 
                 try
                 {
-                    if (p.StartInfo.RedirectStandardInput)
+                    var watch = Stopwatch.StartNew();
+                    string log = Path.Combine(ServerPath.GetServersServerFiles(_serverData.ServerID), "logs", "latest.log");
+                    long offset = LogLength(log);
+
+                    // Write all chunks to disk and wait for the confirmation in the log
+                    if (SendConsoleCommand(p, "save-all flush") && offset >= 0)
+                        WaitForSaveResult(p, log, offset, SaveTimeoutMs);
+
+                    // Without a console there is nothing to wait for
+                    if (!p.HasExited && !SendConsoleCommand(p, "stop"))
                     {
-                        p.StandardInput.WriteLine("stop");
-                        p.StandardInput.Flush();
-                    }
-                    else
-                    {
-                        ServerConsole.SendMessageToMainWindow(p.MainWindowHandle, "stop");
+                        p.Kill();
+                        return;
                     }
 
-                    if (!p.WaitForExit(30000))
+                    int left = Math.Max(MinimumStopWaitMs, StopTimeoutMs - (int)watch.ElapsedMilliseconds);
+                    if (!p.WaitForExit(left))
                         p.Kill();
                 }
                 catch
@@ -169,6 +182,94 @@ namespace WindowsGSM.Plugins
                     catch { }
                 }
             });
+        }
+
+        // Sends a line to the server console. Re-attached processes have no readable StartInfo.
+        protected static bool SendConsoleCommand(Process p, string command)
+        {
+            bool redirected = false;
+            try { redirected = p.StartInfo.RedirectStandardInput; }
+            catch (InvalidOperationException) { }
+
+            if (redirected)
+            {
+                p.StandardInput.WriteLine(command);
+                p.StandardInput.Flush();
+                return true;
+            }
+
+            p.Refresh();
+            if (p.MainWindowHandle == IntPtr.Zero)
+                return false;
+
+            ServerConsole.SendMessageToMainWindow(p.MainWindowHandle, command);
+            return true;
+        }
+
+        // Current size of latest.log, -1 if there is none
+        protected static long LogLength(string log)
+        {
+            try { return File.Exists(log) ? new FileInfo(log).Length : -1; }
+            catch (IOException) { return -1; }
+            catch (UnauthorizedAccessException) { return -1; }
+        }
+
+        // Waits until the log shows the result of save-all after the given offset
+        protected static bool WaitForSaveResult(Process p, string log, long offset, int timeoutMs)
+        {
+            var watch = Stopwatch.StartNew();
+            var pending = new StringBuilder();
+            while (watch.ElapsedMilliseconds < timeoutMs)
+            {
+                if (p != null && p.HasExited)
+                    return false;
+
+                string added = ReadLogFrom(log, ref offset);
+                if (added.Length > 0)
+                {
+                    pending.Append(added);
+                    if (SaveResultLine.IsMatch(pending.ToString()))
+                        return true;
+
+                    // Keep only the unfinished last line
+                    string text = pending.ToString();
+                    int lastBreak = text.LastIndexOf('\n');
+                    if (lastBreak >= 0)
+                        pending.Remove(0, lastBreak + 1);
+                }
+
+                Thread.Sleep(250);
+            }
+            return false;
+        }
+
+        // Reads new log text and moves the offset. Starts over if the log was replaced.
+        protected static string ReadLogFrom(string log, ref long offset)
+        {
+            try
+            {
+                using (var stream = new FileStream(log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                {
+                    if (stream.Length < offset)
+                        offset = 0;
+                    if (stream.Length == offset)
+                        return string.Empty;
+
+                    stream.Seek(offset, SeekOrigin.Begin);
+                    var buffer = new byte[stream.Length - offset];
+                    int read = 0;
+                    while (read < buffer.Length)
+                    {
+                        int n = stream.Read(buffer, read, buffer.Length - read);
+                        if (n <= 0) break;
+                        read += n;
+                    }
+                    offset += read;
+                    return Encoding.UTF8.GetString(buffer, 0, read);
+                }
+            }
+            catch (IOException) { return string.Empty; }
+            catch (UnauthorizedAccessException) { return string.Empty; }
         }
 
         protected void PublishPreparedUpdate(string root, string stage, string backup)
@@ -344,7 +445,7 @@ namespace WindowsGSM.Plugins
         {
             FullName = ServerName;
             Plugin = new Plugin { name = "WindowsGSM.Minecraft_NeoForge", author = "MeFriendos",
-                description = "Minecraft NeoForge server without a bundled modpack", version = "0.1.0",
+                description = "Minecraft NeoForge server without a bundled modpack", version = "0.1.1",
                 url = "https://github.com/PapaGordon/WindowsGSM.Minecraft_NeoForge", color = "#D77D42" };
         }
 

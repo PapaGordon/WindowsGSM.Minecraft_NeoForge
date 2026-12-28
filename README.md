@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/PapaGordon/WindowsGSM/releases/latest"><img src="https://img.shields.io/badge/WindowsGSM-MeFriendos%20latest-38CDD4" alt="Latest MeFriendos WindowsGSM"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.0-D77D42" alt="Version 0.1.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.1-D77D42" alt="Version 0.1.1"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
 </p>
 
@@ -26,7 +26,7 @@ This plugin installs the NeoForge loader for Minecraft without any modpack, so y
 - Keeps game port, query port and player limit in `server.properties` in sync with WindowsGSM and leaves your MOTD alone.
 - Updates in a copy of the server and keeps the complete previous version as a backup.
 - Keeps worlds, mods, configs, player lists and your Java settings during updates.
-- Works with **Embed Console** and shuts the server down cleanly with `stop`.
+- Works with **Embed Console**. On stop it saves with `save-all flush` first and gives the server up to three minutes to close.
 - Doesn't need a Steam account.
 
 ## What you need

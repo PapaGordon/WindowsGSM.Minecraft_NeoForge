@@ -142,7 +142,7 @@ namespace WindowsGSM.Plugins
         protected const int SaveTimeoutMs = 120000;
         protected const int StopTimeoutMs = 180000;
         protected const int MinimumStopWaitMs = 60000;
-        private static readonly Regex SaveResultLine = new Regex(@"\]: (Saved the game|Unable to save the game.*)\s*$", RegexOptions.Multiline | RegexOptions.Compiled);
+        private static readonly Regex SaveResultLine = new Regex(@"\]: (?:\[Rcon: )?(Saved the game|Unable to save the game[^\]\r\n]*)\]?\s*$", RegexOptions.Multiline | RegexOptions.Compiled);
 
         public async Task Stop(Process p)
         {
